@@ -27,7 +27,7 @@ if __name__ == '__main__':
     config = util.Config(prefix="conf")
     util.init_logger(config.logger_level)
     util.logger.info("starting export worker", util.read_git_commit("git_commit"))
-    util.logger.debug("export worker config", {"values": f"{config}"})
+    util.logger.debug("export worker config", {"keys": util.config_keys(config)})
     db_conn_ew = psycopg2.connect(
         host=config.timescaledb.host,
         port=config.timescaledb.port,
@@ -67,7 +67,7 @@ if __name__ == '__main__':
         "partition.assignment.strategy": config.kafka_data_consumer.partition_assignment_strategy,
         "enable.auto.offset.store": False
     }
-    util.logger.debug("kafka data consumer config", {"values", f"{kafka_data_consumer_config}"})
+    util.logger.debug("kafka data consumer config", {"values": f"{kafka_data_consumer_config}"})
     kafka_data_consumer_logger = util.logger.getChild("kafka_data_consumer")
     kafka_data_consumer_logger.propagate = False
     kafka_data_consumer = confluent_kafka.Consumer(kafka_data_consumer_config, logger=kafka_data_consumer_logger)
