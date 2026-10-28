@@ -88,15 +88,23 @@ class ExportWorker:
             for table_name, item in rows_batch.items():
                 for batch in item[2]:
                     try:
+                        # A failed insert aborts the transaction, and the commit would then discard the rows of
+                        # every other export in this batch; the savepoint confines it to its own rows.
+                        cursor.execute("SAVEPOINT batch")
                         psycopg2.extras.execute_values(
                             cur=cursor,
                             sql=gen_insert_into_table_stmt(name=table_name, columns=batch[0], unique_col=item[1]),
                             argslist=batch[1],
                             page_size=self.__page_size
                         )
+                        cursor.execute("RELEASE SAVEPOINT batch")
                     except (psycopg2.InterfaceError, psycopg2.OperationalError, psycopg2.InternalError) as ex:
                         raise WriteRowsError(len(batch[1]), item[0], ex)
                     except Exception as ex:
+                        try:
+                            cursor.execute("ROLLBACK TO SAVEPOINT batch")
+                        except psycopg2.Error as rollback_ex:
+                            raise WriteRowsError(len(batch[1]), item[0], rollback_ex)
                         util.logger.error("writing rows", {"error": get_exception_str(ex), "row_count": len(batch[1]), "export_id": item[0]})
         self.__db_conn.commit()
 

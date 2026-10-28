@@ -19,7 +19,6 @@ import ew
 import ew_lib
 import cncr_wdg
 import confluent_kafka
-import psycopg2
 import signal
 
 
@@ -28,14 +27,14 @@ if __name__ == '__main__':
     util.init_logger(config.logger_level)
     util.logger.info("starting export worker", util.read_git_commit("git_commit"))
     util.logger.debug("export worker config", {"keys": util.config_keys(config)})
-    db_conn_ew = psycopg2.connect(
+    db_conn_ew = ew.connect_db(
         host=config.timescaledb.host,
         port=config.timescaledb.port,
         database=config.timescaledb.database,
         user=config.timescaledb.username,
         password=config.timescaledb.password
     )
-    db_conn_tm = psycopg2.connect(
+    db_conn_tm = ew.connect_db(
         host=config.timescaledb.host,
         port=config.timescaledb.port,
         database=config.timescaledb.database,

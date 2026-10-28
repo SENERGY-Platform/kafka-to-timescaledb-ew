@@ -16,4 +16,4 @@
 
 from .worker import *
 from .table_manager import *
-from .util import validate_filter
+from .util import validate_filter, connect_db

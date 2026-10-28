@@ -17,8 +17,18 @@
 from .model import *
 from .converter import *
 import base64
+import psycopg2
 import traceback
 import typing
+
+
+# Calico's eBPF dataplane forgets a connection idle for an hour and then drops its packets silently;
+# keepalives keep it known and let a dead peer show within about two minutes instead of 16.
+DB_KEEPALIVES = {"keepalives": 1, "keepalives_idle": 60, "keepalives_interval": 10, "keepalives_count": 6}
+
+
+def connect_db(**kwargs):
+    return psycopg2.connect(**kwargs, **DB_KEEPALIVES)
 
 
 def get_exception_str(ex):
