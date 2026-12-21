@@ -1,4 +1,4 @@
-FROM python:3.12-alpine
+FROM python:3.15-alpine
 LABEL org.opencontainers.image.source https://github.com/SENERGY-Platform/kafka-to-timescaledb-ew
 WORKDIR /usr/src/app
 COPY . .
